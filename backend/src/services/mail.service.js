@@ -1,0 +1,30 @@
+import nodemailer from "nodemailer"
+
+const transport = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    type:'OAuth2',
+    user: process.env.GOOGLE_USER,
+    clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    refreshToken: process.env.GOOGLE_REFRESH_TOKEN,
+    clientId: process.env.GOOGLE_CLIENT_ID,
+  },
+});
+
+transport.verify()
+.then(()=>{console.log("Email transport is ready to send emails");})
+.catch((err)=>{console.log("Email transport verification failed: ", err);})
+
+export async function sendEmail({ to, subject , html , text }) {
+    
+    const mailOptions = {
+        from:process.env.GOOGLE_USER,
+        to,
+        subject,
+        html,
+        text
+    };
+
+    const details = await transport.sendMail(mailOptions);
+    console.log("Email sent:", details)
+}
