@@ -1,5 +1,5 @@
-import cookieParser from "cookie-parser";
 import express from "express";
+import cookieParser from "cookie-parser";
 import authRouter from "./routes/auth.routes.js";
 
 const app = express();

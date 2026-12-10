@@ -15,7 +15,7 @@ const validate = (req, res, next) => {
 };
 
 
-const registerRules = [
+export const registerValidator = [
   body("username")
     .notEmpty()
     .withMessage("Username is required")
@@ -47,17 +47,41 @@ const registerRules = [
     .bail()
     .isLength({ min: 6 })
     .withMessage("Password must be at least 6 characters")
-    .bail()
-    // .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/)
-    // .withMessage(
-    //   "Password must include a lowercase letter, an uppercase letter, a number, and a special character",
-    // // )
-    .bail()
-    .custom((password) => Buffer.byteLength(password, "utf8") <= 72)
-    .withMessage("Password must be no more than 72 bytes"),
+    .bail(),
+  // .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/)
+  // .withMessage(
+  //   "Password must include a lowercase letter, an uppercase letter, a number, and a special character",
+  // // )
 
   validate,
 ];
 
+export const loginValidator = [
+  body("email")
+    .notEmpty()
+    .withMessage("Email is required")
+    .bail()
+    .isString()
+    .withMessage("Email must be a string")
+    .bail()
+    .trim()
+    .isEmail()
+    .withMessage("A valid email address is required"),
 
-export const validateRegister = [...registerRules, validate];
+  body("password")
+    .notEmpty()
+    .withMessage("Password is required")
+    .bail()
+    .isString()
+    .withMessage("Password must be a string")
+    .bail()
+    .isLength({ min: 6 })
+    .withMessage("Password must be at least 6 characters")
+    .bail(),
+  // .matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9\s]).{8,}$/)
+  // .withMessage(
+  //   "Password must include a lowercase letter, an uppercase letter, a number, and a special character",
+  // // )
+  ,
+  validate
+];
