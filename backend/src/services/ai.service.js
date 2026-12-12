@@ -1,14 +1,24 @@
-import { ChatGoogle } from "@langchain/google";
+import {ChatGoogleGenerativeAI} from "@langchain/google-genai"
+import { ChatGroq } from "@langchain/groq";
 import { response } from "express";
+import { HumanMessage } from "@langchain/core/messages";
 
-const model = new ChatGoogle({
+const geminiModel = new ChatGoogleGenerativeAI({
   model: "gemini-3.5-flash-lite",
-  apiKey: process.env.Gemini_API_KEY,
+  apiKey: process.env.GEMINI_API_KEY,
 });
 
-export async function testAi() {
-  model.invoke("what else i can build with your this model just reply in bullet points")
-  .then((response)=>{
-      console.log(response.text)
-  })
+const groqModel = new ChatGroq({
+  model: "openai/gpt-oss-20",
+  apiKey:process.env.GROQ_API_KEY
+});
+
+export async function generateResponse(message) {
+  const response = await geminiModel.invoke([new HumanMessage(message)]);
+
+  return response.text
+}
+
+export async function generateChatTitle(message){
+
 }
