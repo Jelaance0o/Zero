@@ -7,7 +7,7 @@ const model = new ChatGoogle({
 });
 
 export async function testAi() {
-  model.invoke("tell me about prabhupada in 5 bullet points")
+  model.invoke("what else i can build with your this model just reply in bullet points")
   .then((response)=>{
       console.log(response.text)
   })

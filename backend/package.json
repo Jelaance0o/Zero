@@ -24,6 +24,7 @@
     "langchain": "^1.6.11",
     "mongoose": "^9.13.1",
     "morgan": "^1.12.1",
-    "nodemailer": "^10.6.2"
+    "nodemailer": "^10.6.2",
+    "socket.io": "^4.8.4"
   }
 }

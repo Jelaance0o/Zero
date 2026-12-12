@@ -7,6 +7,7 @@ export function useAuth() {
 
     async function handleRegister(email , username , password) {
         try{
+            dispatch(setError(null))
             dispatch(setLoading(true))
             await register(email, username, password)
             return true
@@ -20,6 +21,7 @@ export function useAuth() {
 
     async function handleLogin(email , password ) {
       try {
+        dispatch(setError(null))
         dispatch(setLoading(true))
         const data = await login(email, password)
         dispatch(setUser(data.user))
@@ -39,7 +41,12 @@ export function useAuth() {
             const data = await getMe()
             dispatch(setUser(data.user))
         } catch (error) {
-            dispatch(setError(error.response?.data?.message||"Failed to featch user data"))
+            if (error.response?.status === 401) {
+                dispatch(setUser(null))
+                dispatch(setError(null))
+            } else {
+                dispatch(setError(error.response?.data?.message || "Failed to fetch user data"))
+            }
         } finally{
             dispatch(setLoading(false))
         }

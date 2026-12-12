@@ -3,12 +3,12 @@ import ParticlesBackground from '../components/ParticlesBackground';
 import { Link, Navigate, useNavigate } from 'react-router';
 import { useSelector } from 'react-redux';
 import {useAuth} from "../hooks/useAuth.js"
-import Dashboard from '../../chats/Dashboard.jsx';
 
 const Login = () => {
   
   const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
+  const [showPassword, setShowPassword] = useState(false)
 
   const user = useSelector(state=> state.auth.user)
   const loading = useSelector(state=> state.auth.loading)
@@ -73,13 +73,24 @@ const Login = () => {
                 </a>
               </div>
 
-              <input
-                type="password"
-                value={password}
-                onChange={(e)=>setPassword(e.target.value)}
-                placeholder="Enter your password"
-                className="w-full bg-[#141414] border border-[#292929] rounded-lg px-4 py-3 text-sm text-white placeholder:text-gray-600 outline-none focus:border-gray-500 transition"
-              />
+              <div className="relative">
+                <input
+                  type={showPassword ? "text" : "password"}
+                  value={password}
+                  onChange={(e)=>setPassword(e.target.value)}
+                  placeholder="Enter your password"
+                  className="w-full bg-[#141414] border border-[#292929] rounded-lg px-4 pr-16 py-3 text-sm text-white placeholder:text-gray-600 outline-none focus:border-gray-500 transition"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((visible) => !visible)}
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-pressed={showPassword}
+                  className="absolute inset-y-0 right-3 text-xs text-gray-400 hover:text-white transition"
+                >
+                  {showPassword ? "Hide" : "Show"}
+                </button>
+              </div>
             </div>
 
             {error && (
