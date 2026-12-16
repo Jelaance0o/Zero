@@ -1,38 +1,32 @@
 import { useEffect, useState } from "react";
-import { ArrowUp, Code2, Copy, Globe, Lightbulb, Menu, MessageSquare, Mic, MoreHorizontal, Paperclip, PanelLeftClose, PanelLeftOpen, Plus, Search, Settings, Sparkles, ThumbsDown, ThumbsUp, UserRound,
+import { ArrowUp, Copy, MessageSquare, Mic, MoreHorizontal, Paperclip, Plus, Search, Settings, Sparkles, ThumbsDown, ThumbsUp, UserRound,
 } from "lucide-react";
-import { useDispatch, useSelector } from "react-redux";
+import { useSelector } from "react-redux";
 import { useChat } from "../hooks/useChat";
-import { setCurrentChatId } from "../chat.slice";
-const suggestions = [
-  { icon: Code2, title: "Write code", description: "Build something with AI" },
-  {
-    icon: Lightbulb,
-    title: "Explore ideas",
-    description: "Think through a problem",
-  },
-  {
-    icon: Globe,
-    title: "Learn something",
-    description: "Understand a new topic",
-  },
-];
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm"
+
 const Dashboard = () => {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
-  const dispatch = useDispatch();
-  const chat = useChat()
-  const [chatInput , setChatInput] = useState('')
-  const chats = useSelector((state)=>state.chat.chats)
-  const currentChatId = useSelector((state)=>state.chat.currentChatId)
+  const chat = useChat();
+  
+  const [chatInput, setChatInput] = useState("");
+  
+  const chats = useSelector((state) => state.chat.chats);
+  
+  const currentChatId = useSelector((state) => state.chat.currentChatId);
+  
   // Use messages from the selected Redux chat; no selection shows the welcome layout.
-  const currentMessages = chats?.[currentChatId]?.messsage ?? [];
 
-  useEffect(()=>{
-    chat.initializeSocketConnection()
-  },[])
+  const currentMessages = chats?.[currentChatId]?.message ?? [];
 
+  // Connect the chat socket and load the user's conversations.
+  useEffect(() => {
+    chat.initializeSocketConnection();
+    chat.handleGetChats();
+  }, []);
+
+  // Submit the message currently entered in the composer.
   const handleSubmitMessage = async (event) => {
     event.preventDefault();
 
@@ -47,37 +41,21 @@ const Dashboard = () => {
       chatId: currentChatId,
     });
   };
-
+  const openChat = (chatId)=>{
+    chat.handleOpenChat(chatId)
+  } 
 
   return (
+    // Dashboard page layout
     <div className="flex h-screen overflow-hidden bg-[#101010] text-white">
-      {mobileSidebarOpen && (
-        <div
-          onClick={() => setMobileSidebarOpen(false)}
-          className="fixed inset-0 z-40 bg-black/60 lg:hidden"
-        />
-      )}
-
-      <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-70 shrink-0 flex-col border-r border-white/[0.07] bg-[#151515] transition-all duration-300 lg:relative lg:z-20 ${
-          sidebarOpen
-            ? "lg:translate-x-0"
-            : "lg:w-0 lg:-translate-x-full lg:overflow-hidden"
-        } ${mobileSidebarOpen ? "translate-x-0" : "-translate-x-full"}`}
-      >
-        <div className="flex h-18 shrink-0 items-center justify-between px-6">
+      {/* Sidebar: navigation, chat history and profile. */}
+      <aside className="flex w-70 shrink-0 flex-col border-r border-white/[0.07] bg-[#151515]">
+        {/* Brand. */}
+        <div className="flex h-18 shrink-0 items-center px-6">
           <h1 className="text-xl font-semibold tracking-[0.25em]">ZERO</h1>
-          <button
-            onClick={() => {
-              setSidebarOpen(false);
-              setMobileSidebarOpen(false);
-            }}
-            className="rounded-lg p-2 text-gray-400 hover:bg-white/10 hover:text-white"
-          >
-            <PanelLeftClose size={19} />
-          </button>
         </div>
 
+        {/* Start a new conversation. */}
         <div className="px-4">
           <button className="flex w-full items-center gap-3 rounded-xl border border-white/10 bg-white/4 px-4 py-3 text-sm transition hover:bg-white/9">
             <Plus size={19} />
@@ -85,6 +63,7 @@ const Dashboard = () => {
           </button>
         </div>
 
+        {/* Chat search field. */}
         <div className="px-4 pt-4">
           <div className="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-black/20 px-3 py-3">
             <Search size={17} className="text-gray-500" />
@@ -95,22 +74,22 @@ const Dashboard = () => {
           </div>
         </div>
 
-        {/* Select a Redux chat to update currentChatId and show its messages. */}
+        {/* Chat list: selecting a Redux chat updates the conversation view. */}
         <div className="mt-7 flex-1 overflow-y-auto px-3">
           <p className="mb-3 px-3 text-xs font-medium text-gray-500">Chats</p>
           <div className="space-y-1">
-            {Object.entries(chats ?? {}).map(([chatId, conversation]) => (
+            {Object.values(chats ?? {}).map((chat, index) => (
               <button
-                key={chatId}
-                onClick={() => dispatch(setCurrentChatId(chatId))}
+                key={chat.id ?? index}
+                onClick={() => openChat(chat.id)}
                 className={`group flex w-full items-center gap-3 rounded-lg px-3 py-3 text-left text-sm transition hover:bg-white/5 hover:text-white ${
-                  currentChatId === chatId
+                  currentChatId === chat.id
                     ? "bg-white/9 text-white"
                     : "text-gray-400"
                 }`}
               >
                 <MessageSquare size={17} className="shrink-0" />
-                <span className="flex-1 truncate">{conversation.title}</span>
+                <span className="flex-1 truncate">{chat.title}</span>
                 <MoreHorizontal
                   size={17}
                   className="opacity-0 group-hover:opacity-100"
@@ -123,6 +102,7 @@ const Dashboard = () => {
           </div>
         </div>
 
+        {/* User profile and plan details. */}
         <div className="border-t border-white/[0.07] p-4">
           <div className="flex w-full items-center gap-3 rounded-xl p-2 text-left">
             <div className="flex h-10 w-10 items-center justify-center rounded-full bg-white/10">
@@ -137,30 +117,11 @@ const Dashboard = () => {
         </div>
       </aside>
 
+      {/* Main panel: page header, conversation area and composer. */}
       <main className="flex min-w-0 flex-1 flex-col bg-[#101010]">
+        {/* Header with page title and actions. */}
         <header className="flex h-18 shrink-0 items-center justify-between border-b border-white/6 px-5 sm:px-7">
           <div className="flex items-center gap-3">
-            {!sidebarOpen && (
-              <button
-                onClick={() => {
-                  setSidebarOpen(true);
-                  setMobileSidebarOpen(true);
-                }}
-                aria-label="Open sidebar"
-                className="rounded-lg p-2 text-gray-400 hover:bg-white/10"
-              >
-                <PanelLeftOpen size={20} />
-              </button>
-            )}
-            {sidebarOpen && (
-              <button
-                onClick={() => setMobileSidebarOpen(true)}
-                aria-label="Open sidebar menu"
-                className="rounded-lg p-2 text-gray-400 hover:bg-white/10 lg:hidden"
-              >
-                <Menu size={20} />
-              </button>
-            )}
             <span className="text-sm font-medium text-gray-300">
               Zero <span className="text-gray-600">/</span> AI Assistant
             </span>
@@ -175,8 +136,10 @@ const Dashboard = () => {
           </div>
         </header>
 
+        {/* Conversation area switches between welcome and messages. */}
         <section className="relative flex min-h-0 flex-1 flex-col">
           {currentMessages.length === 0 ? (
+            // Welcome screen shown when the selected chat has no messages.
             <div className="flex flex-1 flex-col items-center justify-center px-5 pb-12">
               <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/4">
                 <Sparkles size={26} className="text-white" />
@@ -187,26 +150,9 @@ const Dashboard = () => {
               <p className="mt-3 text-center text-sm text-gray-500">
                 Ask questions, explore ideas, or build something amazing.
               </p>
-
-              <div className="mt-10 grid w-full max-w-2xl grid-cols-1 gap-3 sm:grid-cols-3">
-                {suggestions.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <button
-                      key={item.title}
-                      className="rounded-xl border border-white/8 bg-white/2.5 p-4 text-left transition hover:border-white/20 hover:bg-white/6"
-                    >
-                      <Icon size={20} className="mb-4 text-gray-300" />
-                      <p className="text-sm font-medium">{item.title}</p>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {item.description}
-                      </p>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
           ) : (
+            // Selected conversation; AI replies are rendered as Markdown.
             <div className="flex-1 overflow-y-auto">
               <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-5 py-8 sm:px-8">
                 {currentMessages.map((message, index) => (
@@ -231,15 +177,54 @@ const Dashboard = () => {
                           Zero
                         </p>
                       )}
-                      <div
-                        className={`whitespace-pre-wrap wrap-break-word text-sm leading-7 ${
-                          message.role === "user"
-                            ? "rounded-2xl bg-[#252525] px-5 py-3 text-gray-100"
-                            : "text-gray-300"
-                        }`}
-                      >
-                        {message.content}
-                      </div>
+                      {message.role === "ai" ? (
+                        <div className="text-sm leading-7 text-gray-300 [&_a]:text-blue-400 [&_a]:underline [&_blockquote]:border-l-2 [&_blockquote]:border-white/20 [&_blockquote]:pl-4 [&_code]:rounded [&_code]:bg-white/10 [&_code]:px-1 [&_h1]:mb-3 [&_h1]:text-2xl [&_h1]:font-semibold [&_h2]:mb-2 [&_h2]:text-xl [&_h2]:font-semibold [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_li]:my-1 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_p]:mb-3 [&_p:last-child]:mb-0 [&_pre]:my-3 [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-black/40 [&_pre]:p-3 [&_pre_code]:bg-transparent [&_pre_code]:p-0 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6">
+                          <ReactMarkdown
+                            remarkPlugins={[remarkGfm]}
+                            components={{
+                              table({ children }) {
+                                return (
+                                  <div className="my-4 w-full overflow-x-auto rounded-xl border border-white/10">
+                                    <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                                      {children}
+                                    </table>
+                                  </div>
+                                );
+                              },
+
+                              thead({ children }) {
+                                return (
+                                  <thead className="bg-white/5 text-gray-100">
+                                    {children}
+                                  </thead>
+                                );
+                              },
+
+                              th({ children }) {
+                                return (
+                                  <th className="border-b border-white/10 px-4 py-3 font-semibold">
+                                    {children}
+                                  </th>
+                                );
+                              },
+
+                              td({ children }) {
+                                return (
+                                  <td className="border-b border-white/10 px-4 py-3 align-top text-gray-300">
+                                    {children}
+                                  </td>
+                                );
+                              },
+                            }}
+                          >
+                            {message.content}
+                          </ReactMarkdown>
+                        </div>
+                      ) : (
+                        <div className="whitespace-pre-wrap wrap-break-word rounded-2xl bg-[#252525] px-5 py-3 text-sm leading-7 text-gray-100">
+                          {message.content}
+                        </div>
+                      )}
                       {message.role === "ai" && (
                         <div className="mt-3 flex items-center gap-3 text-gray-500">
                           <button className="hover:text-white" title="Copy">
@@ -263,6 +248,7 @@ const Dashboard = () => {
             </div>
           )}
 
+          {/* Message composer and send controls. */}
           <div className="shrink-0 px-4 pb-5 pt-3 sm:px-6">
             <div className="mx-auto max-w-3xl">
               <form
@@ -307,6 +293,7 @@ const Dashboard = () => {
                   </div>
                 </div>
               </form>
+              {/* Accuracy reminder shown below the composer. */}
               <p className="mt-3 text-center text-[11px] text-gray-600">
                 Zero can make mistakes. Verify important information.
               </p>

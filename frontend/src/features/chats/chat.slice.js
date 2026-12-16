@@ -10,19 +10,23 @@ const chatSlice = createSlice({
         error:null,
     },
     reducers:{
+      setMessages:(state,action )=>{
+         const{chatId , messages} = action.payload
+         state.chats[chatId].message = messages
+      },
       createNewChat:(state, action)=>{
         const {chatId, title }  = action.payload
         state.chats[chatId] = {
           id:chatId,
           title,
-          messsage:[],
+          message:[],
           lastUpdated: new Date().toISOString()
         }
         state.currentChatId = chatId
       },
       addNewMessage:(state, action )=>{
         const {chatId , content , role } = action.payload
-        state.chats[chatId].messsage.push({content , role})
+        state.chats[chatId].message.push({content , role})
       },
         setChats:(state , action)=>{
             state.chats = action.payload
@@ -39,5 +43,5 @@ const chatSlice = createSlice({
     }
 })
 
-export const {setChats , setCurrentChatId , setLoading , setError ,createNewChat , addNewMessage} = chatSlice.actions
+export const {setChats , setCurrentChatId , setLoading , setError ,createNewChat , addNewMessage ,setMessages} = chatSlice.actions
 export default chatSlice.reducer

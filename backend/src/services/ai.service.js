@@ -1,10 +1,12 @@
+import Groq from "groq-sdk";
 import { ChatGoogleGenerativeAI } from "@langchain/google-genai";
 import { ChatGroq } from "@langchain/groq";
-import {
-  AIMessage,
-  HumanMessage,
-  SystemMessage,
-} from "@langchain/core/messages";
+import { serachInternet } from "./internet.service.js";
+import { z } from "zod";
+import {  AIMessage,  HumanMessage,  SystemMessage,} from "@langchain/core/messages";
+import { tool } from "@langchain/core/tools";
+
+import { createAgent } from "langchain";
 
 const geminiModel = new ChatGoogleGenerativeAI({
   model: "gemini-3.5-flash-lite",
@@ -16,28 +18,52 @@ const groqModel = new ChatGroq({
   apiKey: process.env.GROQ_API_KEY,
 });
 
+
+const getCurrentTime = tool(
+  async () => {
+    return new Date().toLocaleString("en-IN", {
+      timeZone: "Asia/Kolkata",
+      dateStyle: "full",
+      timeStyle: "long",
+    });
+  },
+  {
+    name: "getCurrentTime",
+    description: "Get the current date and time for a specified timezone.",
+    schema: z.object({
+      timezone: z.string().describe("IANA timezone, e.g. Asia/Kolkata"),
+    }),
+  },
+);
+
+const serachInternetTool = tool(serachInternet, {
+  name: "searchInternet",
+  description: "use this tool to get the latest information from the internet.",
+  schema: z.object({
+    query: z.string().describe("the search query to look up on the internet"),
+  }),
+});
+
+const agent = createAgent({
+  model: geminiModel,
+  tools: [serachInternetTool, getCurrentTime],
+  systemPrompt: `Use clean Markdown only. Never use HTML tags or escaped HTML. Ensure tables and lists are properly formatted.`,
+});
+
 export async function generateResponse(messages) {
 
-  const response = await 
-  geminiModel.invoke(messages.map((msg) => {
+  const response = await agent.invoke({
+    messages: messages.map((msg) => {
       if (msg.role == "user") {
         return new HumanMessage(msg.content);
-
       } else if (msg.role == "ai") {
         return new AIMessage(msg.content);
       }
     }),
-  );
+  });
 
-  return response.text;
+  return response.messages[response.messages.length - 1].text;
 }
-
-// Test Groq connection
-import Groq from "groq-sdk";
-
-const groq = new Groq({
-  apiKey: process.env.GROQ_API_KEY,
-});
 
 export async function generateChatTitle(message) {
   const response = await groqModel.invoke([
@@ -52,3 +78,4 @@ export async function generateChatTitle(message) {
 
   return response.text;
 }
+

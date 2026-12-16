@@ -24,7 +24,7 @@ export async function  sendMessage(req,res) {
     const messages = await messageModel.find({ chat: chatId || chat._id });
     
     const result = await generateResponse(messages)
-    console.log(messages)
+
 
 
    const aimessage = await messageModel.create({
@@ -33,7 +33,7 @@ export async function  sendMessage(req,res) {
     role:"ai"
    })
 
-console.log(messages)
+
     res.status(201).json({
         title,
         chat,
