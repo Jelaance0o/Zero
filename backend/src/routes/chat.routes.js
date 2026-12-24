@@ -7,5 +7,5 @@ const chatRouter = Router()
 chatRouter.post("/message", authUser, sendMessage)
 chatRouter.get("/", authUser, getChats)
 chatRouter.get("/:chatId/messages", authUser, getMessages)
-chatRouter.get("/delete/:chatId", authUser , deleteChat)
+chatRouter.delete("/delete/:chatId", authUser , deleteChat)
 export default chatRouter

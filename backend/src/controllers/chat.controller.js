@@ -74,15 +74,11 @@ export async function getMessages(req, res){
      })
 }
 
-export async function deleteChat(){
+export async function deleteChat(req,res){
     const {chatId} = req.params;
     const chat = await chatModel.findOneAndDelete({
         _id:chatId,
         user:req.user.id
-     })
-
-     await messageModel.deleteMany({
-        chat:chatId
      })
 
      if(!chat){
@@ -90,6 +86,11 @@ export async function deleteChat(){
             message:"Chat not found"
         })
      }
+
+     await messageModel.deleteMany({
+        chat:chatId
+     })
+
      res.status(200).json({
         message:"Chat deleted successfully"
      })

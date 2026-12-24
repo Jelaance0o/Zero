@@ -59,8 +59,122 @@ button {
   }
 }
 
+@keyframes drift {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(30px, -24px, 0) scale(1.12);
+  }
+}
+
+@keyframes star-drift {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-160px);
+  }
+}
+
+@keyframes nebula-breathe {
+  0%, 100% {
+    opacity: 0.18;
+    transform: translate3d(-3%, 2%, 0) scale(0.92);
+  }
+  50% {
+    opacity: 0.34;
+    transform: translate3d(4%, -3%, 0) scale(1.08);
+  }
+}
+
 .animate-twinkle {
   animation: twinkle 4s ease-in-out infinite;
+}
+
+.space-stars {
+  opacity: 0.32;
+  background-image:
+    radial-gradient(circle at 15% 18%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 62% 24%, #a5b4fc 0 1px, transparent 1.5px),
+    radial-gradient(circle at 84% 72%, #fff 0 1px, transparent 1.5px),
+    radial-gradient(circle at 36% 82%, #c4b5fd 0 1px, transparent 1.5px);
+  background-size: 190px 190px, 240px 240px, 280px 280px, 220px 220px;
+  animation: star-drift 30s linear infinite;
+}
+
+.space-orb {
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(90px);
+  opacity: 0.14;
+  animation: drift 14s ease-in-out infinite;
+}
+
+.space-orb-one {
+  top: -10%;
+  left: 18%;
+  width: 32rem;
+  height: 32rem;
+  background: #4338ca;
+}
+
+.space-orb-two {
+  right: -8%;
+  bottom: 12%;
+  width: 28rem;
+  height: 28rem;
+  background: #0369a1;
+  animation-delay: -5s;
+}
+
+.space-orb-three {
+  left: 42%;
+  bottom: -18%;
+  width: 24rem;
+  height: 24rem;
+  background: #7e22ce;
+  animation-delay: -9s;
+}
+
+.nebula-cloud {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  mix-blend-mode: screen;
+  animation: nebula-breathe 18s ease-in-out infinite;
+}
+
+.nebula-cloud-one {
+  top: 5%;
+  left: -12%;
+  width: 52vw;
+  height: 34vw;
+  background:
+    radial-gradient(circle at 35% 45%, rgb(255 255 255 / 32%), transparent 42%),
+    radial-gradient(circle at 68% 60%, rgb(148 163 184 / 19%), transparent 55%);
+}
+
+.nebula-cloud-two {
+  top: 30%;
+  right: -16%;
+  width: 58vw;
+  height: 42vw;
+  background:
+    radial-gradient(circle at 45% 45%, rgb(255 255 255 / 20%), transparent 45%),
+    radial-gradient(circle at 70% 65%, rgb(99 102 241 / 18%), transparent 58%);
+  animation-delay: -7s;
+}
+
+.nebula-cloud-three {
+  bottom: -22%;
+  left: 22%;
+  width: 48vw;
+  height: 38vw;
+  background:
+    radial-gradient(circle at 42% 38%, rgb(255 255 255 / 22%), transparent 46%),
+    radial-gradient(circle at 72% 54%, rgb(30 41 59 / 38%), transparent 58%);
+  animation-delay: -12s;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -71,5 +185,11 @@ button {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .space-stars,
+  .space-orb,
+  .nebula-cloud {
+    animation: none;
   }
 }
